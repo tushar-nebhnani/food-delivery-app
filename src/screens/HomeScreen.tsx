@@ -61,7 +61,7 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
         const query = searchQuery.toLowerCase();
         const matchesName = rest.name.toLowerCase().includes(query);
         const matchesCuisine = rest.cuisine.toLowerCase().includes(query);
-        const matchesItems = rest.items.some((item) =>
+        const matchesItems = rest.items.some((item: any) =>
           item.name.toLowerCase().includes(query),
         );
         return matchesName || matchesCuisine || matchesItems;

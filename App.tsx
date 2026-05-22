@@ -1,30 +1,21 @@
-import { StyleSheet, View } from "react-native";
-
-import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
-
-import HomeScreen from "./src/screens/HomeScreen";
+import "react-native-gesture-handler";
+import React from "react";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ThemeProvider } from "./src/context/ThemeContext";
-
+import { AuthProvider } from "./src/context/AuthContext";
+import { CartProvider } from "./src/context/CartContext";
 import RootNavigator from "./src/navigations/RootNavigation";
 
 export default function App() {
   return (
-    <View style={styles.container}>
-      <SafeAreaProvider>
-        <ThemeProvider>
-          <HomeScreen />
-          <RootNavigator />
-        </ThemeProvider>
-      </SafeAreaProvider>
-    </View>
+    <SafeAreaProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <CartProvider>
+            <RootNavigator />
+          </CartProvider>
+        </AuthProvider>
+      </ThemeProvider>
+    </SafeAreaProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#fff",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-});

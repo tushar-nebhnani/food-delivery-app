@@ -13,6 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
+import { useAuth } from '../context/AuthContext';
 
 interface SettingScreenProps {
   navigation?: {
@@ -24,11 +25,38 @@ interface SettingScreenProps {
 
 const SettingScreen: React.FC<SettingScreenProps> = ({ navigation }) => {
   const { theme, isDark, toggleTheme } = useTheme();
+  const { user, logout } = useAuth();
 
   // Mock settings switches
   const [notifications, setNotifications] = useState(true);
   const [promoEmails, setPromoEmails] = useState(false);
   const [fastCheckout, setFastCheckout] = useState(true);
+
+  const getInitials = (name: string) => {
+    if (!name) return 'U';
+    const parts = name.split(' ');
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return parts[0].substring(0, 2).toUpperCase();
+  };
+
+  const handleLogout = () => {
+    Alert.alert(
+      'Sign Out',
+      'Are you sure you want to sign out of your account?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { 
+          text: 'Sign Out', 
+          style: 'destructive',
+          onPress: async () => {
+            await logout();
+          }
+        }
+      ]
+    );
+  };
 
   const handleDeleteAccount = () => {
     Alert.alert(
@@ -40,8 +68,10 @@ const SettingScreen: React.FC<SettingScreenProps> = ({ navigation }) => {
           text: 'Delete Permanently', 
           style: 'destructive',
           onPress: () => {
-            Alert.alert('Account Deleted', 'Your account has been deleted. Going back to Onboarding.', [
-              { text: 'OK', onPress: () => navigation?.navigate('OnBoarding') }
+            Alert.alert('Account Deleted', 'Your account has been deleted.', [
+              { text: 'OK', onPress: async () => {
+                await logout();
+              }}
             ]);
           }
         }
@@ -70,14 +100,16 @@ const SettingScreen: React.FC<SettingScreenProps> = ({ navigation }) => {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* Profile Card Mock */}
+        {/* Profile Card Dynamic */}
         <View style={[styles.profileBrief, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           <View style={[styles.avatar, { backgroundColor: theme.primaryLight }]}>
-            <Text style={[styles.avatarText, { color: theme.primary }]}>TN</Text>
+            <Text style={[styles.avatarText, { color: theme.primary }]}>
+              {getInitials(user?.fullName || '')}
+            </Text>
           </View>
           <View style={{ marginLeft: 14 }}>
-            <Text style={[styles.profileName, { color: theme.text }]}>Tushar Nebhnani</Text>
-            <Text style={[styles.profileEmail, { color: theme.subtext }]}>tushar@example.com</Text>
+            <Text style={[styles.profileName, { color: theme.text }]}>{user?.fullName || 'Guest User'}</Text>
+            <Text style={[styles.profileEmail, { color: theme.subtext }]}>{user?.email || 'guest@example.com'}</Text>
           </View>
         </View>
 
@@ -172,9 +204,30 @@ const SettingScreen: React.FC<SettingScreenProps> = ({ navigation }) => {
         </View>
 
         {/* Section 3: Danger Zone */}
-        <Text style={[styles.sectionHeader, { color: '#E23744' }]}>DANGER ZONE</Text>
+        <Text style={[styles.sectionHeader, { color: '#E23744' }]}>ACCOUNT ACTIONS</Text>
         
-        <View style={[styles.card, { backgroundColor: theme.card, borderColor: '#FFC1C1', shadowColor: '#FFC1C1' }]}>
+        <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
+          {/* Sign Out */}
+          <TouchableOpacity
+            style={styles.dangerRow}
+            onPress={handleLogout}
+            activeOpacity={0.7}
+          >
+            <View style={styles.settingMeta}>
+              <View style={[styles.iconCircle, { backgroundColor: theme.surface }]}>
+                <Ionicons name="log-out" size={18} color={theme.text} />
+              </View>
+              <View style={{ marginLeft: 12, flex: 0.9 }}>
+                <Text style={[styles.settingLabel, { color: theme.text, fontWeight: '700' }]}>Sign Out</Text>
+                <Text style={[styles.settingSub, { color: theme.subtext }]}>Log out of your current session safely</Text>
+              </View>
+            </View>
+            <Ionicons name="chevron-forward" size={16} color={theme.subtext} />
+          </TouchableOpacity>
+
+          <View style={[styles.divider, { backgroundColor: theme.divider }]} />
+
+          {/* Delete Account */}
           <TouchableOpacity
             style={styles.dangerRow}
             onPress={handleDeleteAccount}

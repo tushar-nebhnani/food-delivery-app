@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
 import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
 
 const { width } = Dimensions.get('window');
 
@@ -27,6 +28,27 @@ interface ProfileScreenProps {
 const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
   const { theme, isDark } = useTheme();
   const { orders } = useCart();
+  const { user } = useAuth();
+
+  const getInitials = (name: string) => {
+    if (!name) return 'U';
+    const parts = name.split(' ');
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return parts[0].substring(0, 2).toUpperCase();
+  };
+
+  const getMemberSince = (dateString: string) => {
+    if (!dateString) return 'May 2026';
+    try {
+      const date = new Date(dateString);
+      const options: Intl.DateTimeFormatOptions = { month: 'long', year: 'numeric' };
+      return date.toLocaleDateString('en-US', options);
+    } catch {
+      return 'May 2026';
+    }
+  };
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
@@ -58,22 +80,24 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
         {/* User Card */}
         <View style={[styles.profileCard, { backgroundColor: theme.card, borderColor: theme.border }]}>
           <View style={[styles.avatarBig, { backgroundColor: theme.primaryLight }]}>
-            <Text style={[styles.avatarBigText, { color: theme.primary }]}>TN</Text>
+            <Text style={[styles.avatarBigText, { color: theme.primary }]}>
+              {getInitials(user?.fullName || '')}
+            </Text>
           </View>
           
-          <Text style={[styles.userName, { color: theme.text }]}>Tushar Nebhnani</Text>
-          <Text style={[styles.userEmail, { color: theme.subtext }]}>tushar@example.com</Text>
+          <Text style={[styles.userName, { color: theme.text }]}>{user?.fullName || 'Guest User'}</Text>
+          <Text style={[styles.userEmail, { color: theme.subtext }]}>{user?.email || 'guest@example.com'}</Text>
           
           <View style={[styles.divider, { backgroundColor: theme.divider }]} />
           
           <View style={styles.detailsRow}>
             <View style={styles.detailCol}>
-              <Text style={[styles.detailLabel, { color: theme.subtext }]}>PHONE</Text>
-              <Text style={[styles.detailValue, { color: theme.text }]}>+91 98765 43210</Text>
+              <Text style={[styles.detailLabel, { color: theme.subtext }]}>USERNAME</Text>
+              <Text style={[styles.detailValue, { color: theme.text }]}>@{user?.username || 'guest'}</Text>
             </View>
             <View style={styles.detailCol}>
               <Text style={[styles.detailLabel, { color: theme.subtext }]}>MEMBER SINCE</Text>
-              <Text style={[styles.detailValue, { color: theme.text }]}>May 2026</Text>
+              <Text style={[styles.detailValue, { color: theme.text }]}>{getMemberSince(user?.createdAt || '')}</Text>
             </View>
           </View>
         </View>

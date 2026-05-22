@@ -30,13 +30,14 @@ export type CartItem = MenuItem & { quantity: number; restaurantId: string };
 export type AuthStackParamList = {
   Onboarding: undefined;
   Login: undefined;
+  Register: undefined;
 };
 
 // Home Stack (nested inside Home Tab)
 export type HomeStackParamList = {
   Home: undefined;
   Search: undefined;
-  RestaurantDetail: { restaurantId: string; restaurantName?: string };
+  Resturant: { resturantId: string; resturantName?: string };
   Cart: undefined;
 };
 
@@ -59,7 +60,7 @@ export type DrawerParamList = {
 
 // Composed navigation props for screens deep inside nested navigators
 export type HomeScreenNavigationProp = CompositeNavigationProp<
-  NativeStackNavigationProp<HomeStackParamList, "HomeMain">,
+  NativeStackNavigationProp<HomeStackParamList, "Home">,
   CompositeNavigationProp<
     BottomTabNavigationProp<TabParamList>,
     DrawerNavigationProp<DrawerParamList>
@@ -68,11 +69,11 @@ export type HomeScreenNavigationProp = CompositeNavigationProp<
 
 export type RestaurantDetailScreenRouteProp = RouteProp<
   HomeStackParamList,
-  "RestaurantDetail"
+  "Resturant"
 >;
 export type RestaurantDetailNavigationProp = NativeStackNavigationProp<
   HomeStackParamList,
-  "RestaurantDetail"
+  "Resturant"
 >;
 
 declare global {

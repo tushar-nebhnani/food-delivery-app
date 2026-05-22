@@ -1,6 +1,6 @@
-import { Resturant } from "../types/types.ts";
+import { Restaurant } from "../types/types";
 
-const resturants: Resturant[] = [
+const resturants: Restaurant[] = [
   {
     id: "1",
     name: "Burger Palace",

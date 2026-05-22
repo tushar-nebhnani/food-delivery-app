@@ -15,7 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
 import { useCart } from '../context/CartContext';
 import resturants from '../data/resturants';
-import { Resturant } from '../types/types';
+import { Restaurant } from '../types/types';
 
 const { width } = Dimensions.get('window');
 
@@ -39,7 +39,7 @@ const ResturantScreen: React.FC<ResturantScreenProps> = ({ navigation, route }) 
   const [menuSearchQuery, setMenuSearchQuery] = useState('');
 
   // 1. Dynamic restaurant loading with safe fallback
-  const activeRestaurant: Resturant = useMemo(() => {
+  const activeRestaurant: Restaurant = useMemo(() => {
     const passedId = route?.params?.resturantId;
     const passedName = route?.params?.resturantName;
     
@@ -62,7 +62,7 @@ const ResturantScreen: React.FC<ResturantScreenProps> = ({ navigation, route }) 
     
     const query = menuSearchQuery.toLowerCase();
     return activeRestaurant.items.filter(
-      (item) =>
+      (item: any) =>
         item.name.toLowerCase().includes(query) ||
         item.description.toLowerCase().includes(query)
     );
@@ -180,7 +180,7 @@ const ResturantScreen: React.FC<ResturantScreenProps> = ({ navigation, route }) 
             <Text style={[styles.noResultsTitle, { color: theme.text }]}>No items match your search</Text>
           </View>
         ) : (
-          filteredMenuItems.map((item) => {
+          filteredMenuItems.map((item: any) => {
             const qty = getItemQty(item.id);
             return (
               <View key={item.id} style={[styles.menuItemCard, { borderBottomColor: theme.divider }]}>

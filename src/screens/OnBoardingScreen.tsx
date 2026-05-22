@@ -43,7 +43,7 @@ const OnBoardingScreen: React.FC<OnBoardingScreenProps> = ({ navigation }) => {
       });
       setActiveSlide(activeSlide + 1);
     } else {
-      navigation?.navigate('Home');
+      navigation?.navigate('Login');
     }
   };
 
